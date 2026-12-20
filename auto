@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>推箱子 - 8×7 海滩关卡</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 20%, #1b3554 0%, #0b1522 75%);
+    color: #fff;
+    padding: 16px;
+  }
+
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 460px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #cfe8ff;
+  }
+  .hud .badge {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .tips {
+    font-size: 12px;
+    color: #9ec5e6;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .scene {
+    position: relative;
+    padding: 20px;
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 8% 10%, #ffe4a1 0%, transparent 24%),
+      radial-gradient(circle at 92% 90%, #ffe4a1 0%, transparent 24%),
+      linear-gradient(180deg, #f9d88b 0%, #f5c16c 48%, #35b5eb 48%, #1d94d1 100%);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    border: 3px solid rgba(255, 255, 255, 0.25);
+  }
+
+  /* 8列 × 7行 总地图 */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(8, 42px);
+    grid-template-rows: repeat(7, 42px);
+    gap: 3px;
+    padding: 8px;
+    background: #2c6f9e;
+    border-radius: 12px;
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.45);
+  }
+
+  .cell {
+    position: relative;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cell.floor {
+    background: radial-gradient(circle at 40% 30%, #8ee3ff, #4bc3ef);
+    box-shadow: inset 0 0 4px rgba(0, 80, 130, 0.35);
+  }
+
+  .cell.wall {
+    background: linear-gradient(145deg, #cfd8e3, #8e9aa8);
+    border: 2px solid #5c6773;
+    border-radius: 5px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.65), 0 2px 0 #47515c;
+  }
+
+  .target::after {
+    content: "";
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #ff4b4b;
+    border: 2px solid #fff;
+    box-shadow: 0 0 8px rgba(255, 75, 75, 0.85);
+    position: absolute;
+  }
+
+  .box {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #ff9eb5 0%, #f26b8a 60%, #d94c6e 100%);
+    border: 2px solid #8a263f;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), 0 3px 5px rgba(0,0,0,0.3);
+    z-index: 2;
+  }
+  .box.on-target {
+    background: linear-gradient(180deg, #ffd166 0%, #f4a236 60%, #d47d15 100%);
+    border-color: #8a5208;
+    box-shadow: 0 0 12px rgba(255, 209, 102, 0.95), inset 0 3px 0 rgba(255,255,255,0.6);
+  }
+
+  .player {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3b0, #ffd23f 65%, #e09f00 100%);
+    border: 2px solid #7a5200;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+  }
+
+  .controls {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 46px);
+    gap: 6px;
+  }
+  .btn {
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: background 0.15s, transform 0.08s;
+  }
+  .btn:hover { background: rgba(255, 255, 255, 0.24); }
+  .btn:active { transform: scale(0.94); }
+
+  .btn-up { grid-column: 2; grid-row: 1; }
+  .btn-left { grid-column: 1; grid-row: 2; }
+  .btn-right { grid-column: 3; grid-row: 2; }
+  .btn-down { grid-column: 2; grid-row: 3; }
+
+  .action-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .action-btn {
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: linear-gradient(180deg, #3a8fd9, #246fb3);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.08s, filter 0.15s;
+  }
+  .action-btn.reset {
+    background: linear-gradient(180deg, #e05a6d, #b83347);
+  }
+  .action-btn:hover { filter: brightness(1.1); }
+  .action-btn:active { transform: scale(0.95); }
+
+  .win-banner {
+    margin-top: 10px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: #2ecc71;
+    color: #083b1e;
+    font-weight: bold;
+    display: none;
+  }
+  .win-banner.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="badge">步数：<span id="steps">0</span></div>
+  <div class="badge">8×7 地图 | 6 箱 → 2×3</div>
+</div>
+<div class="tips">WASD / 方向键移动 · Z 撤销 · R 重置</div>
+
+<div class="scene">
+  <div class="board" id="board"></div>
+</div>
+
+<div class="win-banner" id="winBanner">🎉 恭喜过关！所有箱子已归位</div>
+
+<div class="controls">
+  <div class="dpad">
+    <button class="btn btn-up" onclick="move(-1, 0)">▲</button>
+    <button class="btn btn-left" onclick="move(0, -1)">◀</button>
+    <button class="btn btn-right" onclick="move(0, 1)">▶</button>
+    <button class="btn btn-down" onclick="move(1, 0)">▼</button>
+  </div>
+  <div class="action-btns">
+    <button class="action-btn" onclick="undo()">↩ 撤销 (Z)</button>
+    <button class="action-btn reset" onclick="reset()">⟳ 重置 (R)</button>
+  </div>
+</div>
+
+<script>
+  const WIDTH = 8;
+  const HEIGHT = 7;
+
+  // 内层 3 个墙：(4,2), (4,6), (7,4)
+  const WALLS = [
+    { x: 4, y: 2 },
+    { x: 4, y: 6 },
+    { x: 7, y: 4 }
+  ];
+
+  // 中间 2×3 目标区：x=4~5, y=3~5
+  const TARGETS = [
+    { x: 4, y: 3 }, { x: 5, y: 3 },
+    { x: 4, y: 4 }, { x: 5, y: 4 },
+    { x: 4, y: 5 }, { x: 5, y: 5 }
+  ];
+
+  // 调整后的 6 个箱子：x=2 的右移到 x=3，x=4 的右移到 x=5
+  const INIT_BOXES = [
+    { x: 5, y: 4 }, // 已在目标上
+    { x: 3, y: 3 },
+    { x: 3, y: 4 },
+    { x: 6, y: 3 },
+    { x: 3, y: 5 },
+    { x: 6, y: 5 }
+  ];
+
+  const INIT_PLAYER = { x: 2, y: 4 };
+
+  let walls = [];
+  let targets = [];
+  let boxes = [];
+  let player = { x: 2, y: 4 };
+  let steps = 0;
+  let history = [];
+  let won = false;
+
+  function isOuterWall(x, y) {
+    return x === 1 || x === WIDTH || y === 1 || y === HEIGHT;
+  }
+
+  function isWall(x, y) {
+    if (isOuterWall(x, y)) return true;
+    return walls.some(w => w.x === x && w.y === y);
+  }
+
+  function boxIndexAt(x, y) {
+    return boxes.findIndex(b => b.x === x && b.y === y);
+  }
+
+  function isTarget(x, y) {
+    return targets.some(t => t.x === x && t.y === y);
+  }
+
+  function initLevel() {
+    walls = WALLS.map(w => ({ ...w }));
+    targets = TARGETS.map(t => ({ ...t }));
+    boxes = INIT_BOXES.map(b => ({ ...b }));
+    player = { ...INIT_PLAYER };
+    steps = 0;
+    history = [];
+    won = false;
+    document.getElementById('winBanner').classList.remove('show');
+    render();
+  }
+
+  function saveHistory() {
+    history.push({
+      player: { ...player },
+      boxes: boxes.map(b => ({ ...b })),
+      steps
+    });
+  }
+
+  function move(dy, dx) {
+    if (won) return;
+    const nx = player.x + dx;
+    const ny = player.y + dy;
+
+    if (nx < 1 || nx > WIDTH || ny < 1 || ny > HEIGHT || isWall(nx, ny)) return;
+
+    const bIdx = boxIndexAt(nx, ny);
+    if (bIdx !== -1) {
+      const bx = nx + dx;
+      const by = ny + dy;
+      if (bx < 1 || bx > WIDTH || by < 1 || by > HEIGHT || isWall(bx, by) || boxIndexAt(bx, by) !== -1) {
+        return;
+      }
+      saveHistory();
+      boxes[bIdx] = { x: bx, y: by };
+      player = { x: nx, y: ny };
+    } else {
+      saveHistory();
+      player = { x: nx, y: ny };
+    }
+
+    steps++;
+    render();
+    checkWin();
+  }
+
+  function undo() {
+    if (history.length === 0) return;
+    const prev = history.pop();
+    player = prev.player;
+    boxes = prev.boxes;
+    steps = prev.steps;
+    won = false;
+    document.getElementById('winBanner').classList.remove('show');
+    render();
+  }
+
+  function reset() {
+    initLevel();
+  }
+
+  function checkWin() {
+    const allOnTarget = targets.every(t => boxes.some(b => b.x === t.x && b.y === t.y));
+    if (allOnTarget) {
+      won = true;
+      document.getElementById('winBanner').classList.add('show');
+    }
+  }
+
+  function render() {
+    document.getElementById('steps').textContent = steps;
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+
+    for (let y = 1; y <= HEIGHT; y++) {
+      for (let x = 1; x <= WIDTH; x++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+
+        if (isWall(x, y)) {
+          cell.classList.add('wall');
+        } else {
+          cell.classList.add('floor');
+          if (isTarget(x, y)) cell.classList.add('target');
+
+          const bIdx = boxIndexAt(x, y);
+          if (bIdx !== -1) {
+            const boxEl = document.createElement('div');
+            boxEl.className = 'box' + (isTarget(x, y) ? ' on-target' : '');
+            cell.appendChild(boxEl);
+          }
+
+          if (player.x === x && player.y === y) {
+            const pEl = document.createElement('div');
+            pEl.className = 'player';
+            pEl.textContent = '🙂';
+            cell.appendChild(pEl);
+          }
+        }
+        board.appendChild(cell);
+      }
+    }
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const key = e.key.toLowerCase();
+    if (key === 'arrowup' || key === 'w') { e.preventDefault(); move(-1, 0); }
+    else if (key === 'arrowdown' || key === 's') { e.preventDefault(); move(1, 0); }
+    else if (key === 'arrowleft' || key === 'a') { e.preventDefault(); move(0, -1); }
+    else if (key === 'arrowright' || key === 'd') { e.preventDefault(); move(0, 1); }
+    else if (key === 'z' || key === 'backspace') { e.preventDefault(); undo(); }
+    else if (key === 'r') { e.preventDefault(); reset(); }
+  });
+
+  initLevel();
+</script>
+</body>
+</html>

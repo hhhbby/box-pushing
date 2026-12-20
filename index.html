@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>推箱子 - 8×7 海滩关卡（含侧边自动演示）</title>
+<title>推箱子 - 8×7 海滩关卡</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
   body {
@@ -24,7 +24,7 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    max-width: 760px;
+    max-width: 460px;
     margin-bottom: 10px;
     font-size: 14px;
     color: #cfe8ff;
@@ -41,23 +41,6 @@
     color: #9ec5e6;
     margin-bottom: 12px;
     text-align: center;
-  }
-
-  /* 左右布局：左侧棋盘+操作，右侧自动演示侧边栏 */
-  .game-layout {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    width: 100%;
-    max-width: 780px;
-  }
-
-  .left-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
   }
 
   .scene {
@@ -144,18 +127,17 @@
     font-size: 17px;
   }
 
-  /* 控制区 */
   .controls {
-    margin-top: 14px;
+    margin-top: 16px;
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 22px;
   }
 
   .dpad {
     display: grid;
-    grid-template-columns: repeat(3, 44px);
-    grid-template-rows: repeat(3, 44px);
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 46px);
     gap: 6px;
   }
   .btn {
@@ -179,10 +161,10 @@
   .action-btns {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
   }
   .action-btn {
-    padding: 9px 14px;
+    padding: 10px 16px;
     border-radius: 10px;
     font-size: 14px;
     font-weight: 600;
@@ -193,96 +175,11 @@
     box-shadow: 0 4px 10px rgba(0,0,0,0.3);
     transition: transform 0.08s, filter 0.15s;
   }
-  .action-btn.auto {
-    background: linear-gradient(180deg, #28c76f, #1e9e56);
-  }
-  .action-btn.stop {
-    background: linear-gradient(180deg, #f39c12, #c87f0a);
-  }
   .action-btn.reset {
     background: linear-gradient(180deg, #e05a6d, #b83347);
   }
   .action-btn:hover { filter: brightness(1.1); }
   .action-btn:active { transform: scale(0.95); }
-
-  /* 右侧侧边栏：自动演示 */
-  .side-panel {
-    width: 260px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 14px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .side-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: #cfe8ff;
-  }
-
-  .demo-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .delay-box {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 13px;
-    color: #cfe8ff;
-  }
-
-  .delay-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .delay-row input[type="number"] {
-    width: 72px;
-    padding: 5px 8px;
-    border-radius: 8px;
-    border: 1px solid rgba(255,255,255,0.25);
-    background: rgba(0,0,0,0.3);
-    color: #fff;
-    font-size: 13px;
-  }
-
-  .delay-row input[type="range"] {
-    flex: 1;
-    accent-color: #4bc3ef;
-  }
-
-  .demo-seq {
-    display: none; /* 默认隐藏，按下自动演示后才显示 */
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 13px;
-    line-height: 1.7;
-    color: #b9dcf7;
-    word-break: break-all;
-    max-height: 180px;
-    overflow-y: auto;
-    padding: 8px;
-    background: rgba(0, 0, 0, 0.28);
-    border-radius: 8px;
-    border: 1px solid rgba(255,255,255,0.1);
-  }
-
-  .demo-seq .step-current {
-    background: #ffd23f;
-    color: #1b1b1b;
-    border-radius: 4px;
-    padding: 1px 3px;
-    font-weight: bold;
-  }
-  .demo-seq .step-done {
-    color: #5ee08a;
-  }
 
   .win-banner {
     margin-top: 10px;
@@ -304,49 +201,22 @@
 </div>
 <div class="tips">WASD / 方向键移动 · Z 撤销 · R 重置</div>
 
-<div class="game-layout">
-  <!-- 左侧：地图与操作 -->
-  <div class="left-col">
-    <div class="scene">
-      <div class="board" id="board"></div>
-    </div>
+<div class="scene">
+  <div class="board" id="board"></div>
+</div>
 
-    <div class="win-banner" id="winBanner">🎉 恭喜过关！所有箱子已归位</div>
+<div class="win-banner" id="winBanner">🎉 恭喜过关！所有箱子已归位</div>
 
-    <div class="controls">
-      <div class="dpad">
-        <button class="btn btn-up" onclick="manualMove(-1, 0)">▲</button>
-        <button class="btn btn-left" onclick="manualMove(0, -1)">◀</button>
-        <button class="btn btn-right" onclick="manualMove(0, 1)">▶</button>
-        <button class="btn btn-down" onclick="manualMove(1, 0)">▼</button>
-      </div>
-      <div class="action-btns">
-        <button class="action-btn" onclick="undo()">↩ 撤销 (Z)</button>
-        <button class="action-btn reset" onclick="reset()">⟳ 重置 (R)</button>
-      </div>
-    </div>
+<div class="controls">
+  <div class="dpad">
+    <button class="btn btn-up" onclick="move(-1, 0)">▲</button>
+    <button class="btn btn-left" onclick="move(0, -1)">◀</button>
+    <button class="btn btn-right" onclick="move(0, 1)">▶</button>
+    <button class="btn btn-down" onclick="move(1, 0)">▼</button>
   </div>
-
-  <!-- 右侧：自动演示侧边栏 -->
-  <div class="side-panel">
-    <div class="side-title">自动演示</div>
-
-    <div class="demo-actions">
-      <button class="action-btn auto" id="autoBtn" onclick="startAutoDemo()">▶ 自动演示</button>
-      <button class="action-btn stop" id="stopBtn" onclick="stopAutoPlay(true)" style="display:none;">■ 停止</button>
-    </div>
-
-    <div class="delay-box">
-      <div>步进延时（100–1000ms）</div>
-      <div class="delay-row">
-        <input type="range" id="delayRange" min="100" max="1000" step="50" value="300"
-               oninput="syncDelay(this.value)">
-        <input type="number" id="delayInput" min="100" max="1000" step="50" value="300"
-               onchange="syncDelay(this.value)">
-      </div>
-    </div>
-
-    <div class="demo-seq" id="demoSeq"></div>
+  <div class="action-btns">
+    <button class="action-btn" onclick="undo()">↩ 撤销 (Z)</button>
+    <button class="action-btn reset" onclick="reset()">⟳ 重置 (R)</button>
   </div>
 </div>
 
@@ -368,7 +238,7 @@
     { x: 4, y: 5 }, { x: 5, y: 5 }
   ];
 
-  // 当前关卡初始箱子
+  // 调整后的 6 个箱子：x=2 的右移到 x=3，x=4 的右移到 x=5
   const INIT_BOXES = [
     { x: 5, y: 4 }, // 已在目标上
     { x: 3, y: 3 },
@@ -380,9 +250,6 @@
 
   const INIT_PLAYER = { x: 2, y: 4 };
 
-  // 已验证可通关的方向序列
-  const AUTO_SEQ = '上右左下下右左上上右下右右上左右上右右下左左下下下右右上左上左上上右右下左下左左左左下下右上左上右右左左上上右下左下右';
-
   let walls = [];
   let targets = [];
   let boxes = [];
@@ -390,11 +257,6 @@
   let steps = 0;
   let history = [];
   let won = false;
-
-  // 自动演示状态
-  let autoTimer = null;
-  let autoIndex = 0;
-  let isAutoPlaying = false;
 
   function isOuterWall(x, y) {
     return x === 1 || x === WIDTH || y === 1 || y === HEIGHT;
@@ -414,8 +276,6 @@
   }
 
   function initLevel() {
-    stopAutoPlay(false);
-    hideSeq();
     walls = WALLS.map(w => ({ ...w }));
     targets = TARGETS.map(t => ({ ...t }));
     boxes = INIT_BOXES.map(b => ({ ...b }));
@@ -427,14 +287,6 @@
     render();
   }
 
-  function hideSeq() {
-    const el = document.getElementById('demoSeq');
-    if (el) {
-      el.style.display = 'none';
-      el.innerHTML = '';
-    }
-  }
-
   function saveHistory() {
     history.push({
       player: { ...player },
@@ -443,8 +295,8 @@
     });
   }
 
-  function move(dy, dx, fromAuto = false) {
-    if (won && !fromAuto) return;
+  function move(dy, dx) {
+    if (won) return;
     const nx = player.x + dx;
     const ny = player.y + dy;
 
@@ -470,13 +322,7 @@
     checkWin();
   }
 
-  function manualMove(dy, dx) {
-    stopAutoPlay(true);
-    move(dy, dx, false);
-  }
-
   function undo() {
-    stopAutoPlay(true);
     if (history.length === 0) return;
     const prev = history.pop();
     player = prev.player;
@@ -534,110 +380,12 @@
     }
   }
 
-  function syncDelay(val) {
-    let v = Number(val);
-    if (isNaN(v)) v = 300;
-    v = Math.min(1000, Math.max(100, Math.round(v)));
-    document.getElementById('delayRange').value = v;
-    document.getElementById('delayInput').value = v;
-    return v;
-  }
-
-  function getDelay() {
-    return syncDelay(document.getElementById('delayInput').value);
-  }
-
-  function renderSeq(currentIndex) {
-    const el = document.getElementById('demoSeq');
-    if (!el) return;
-    el.style.display = 'block';
-    el.innerHTML = '';
-
-    [...AUTO_SEQ].forEach((ch, idx) => {
-      const span = document.createElement('span');
-      span.textContent = ch + ' ';
-      if (idx < currentIndex) {
-        span.className = 'step-done';
-      } else if (idx === currentIndex) {
-        span.className = 'step-current';
-      }
-      el.appendChild(span);
-    });
-  }
-
-  function stopAutoPlay(updateUI = true) {
-    if (autoTimer) {
-      clearInterval(autoTimer);
-      autoTimer = null;
-    }
-    isAutoPlaying = false;
-    if (updateUI) {
-      document.getElementById('autoBtn').style.display = '';
-      document.getElementById('stopBtn').style.display = 'none';
-    }
-  }
-
-  // 自动演示入口，delay 可传入（100~1000ms）
-  function autoPlay(delay) {
-    stopAutoPlay(false);
-    const ms = syncDelay(delay !== undefined ? delay : getDelay());
-
-    walls = WALLS.map(w => ({ ...w }));
-    targets = TARGETS.map(t => ({ ...t }));
-    boxes = INIT_BOXES.map(b => ({ ...b }));
-    player = { ...INIT_PLAYER };
-    steps = 0;
-    history = [];
-    won = false;
-    document.getElementById('winBanner').classList.remove('show');
-    render();
-
-    autoIndex = 0;
-    isAutoPlaying = true;
-    document.getElementById('autoBtn').style.display = 'none';
-    document.getElementById('stopBtn').style.display = '';
-
-    // 按下自动演示后才显示解法
-    renderSeq(0);
-
-    const map = {
-      '上': [-1, 0],
-      '下': [1, 0],
-      '左': [0, -1],
-      '右': [0, 1]
-    };
-
-    autoTimer = setInterval(() => {
-      if (!isAutoPlaying) return;
-      if (autoIndex >= AUTO_SEQ.length || won) {
-        stopAutoPlay(true);
-        renderSeq(AUTO_SEQ.length);
-        return;
-      }
-
-      const ch = AUTO_SEQ[autoIndex];
-      const [dy, dx] = map[ch];
-      renderSeq(autoIndex);
-      move(dy, dx, true);
-      autoIndex++;
-
-      if (won || autoIndex >= AUTO_SEQ.length) {
-        stopAutoPlay(true);
-        renderSeq(AUTO_SEQ.length);
-      }
-    }, ms);
-  }
-
-  function startAutoDemo() {
-    autoPlay(getDelay());
-  }
-
   window.addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
-    if (key === 'arrowup' || key === 'w') { e.preventDefault(); manualMove(-1, 0); }
-    else if (key === 'arrowdown' || key === 's') { e.preventDefault(); manualMove(1, 0); }
-    else if (key === 'arrowleft' || key === 'a') { e.preventDefault(); manualMove(0, -1); }
-    else if (key === 'arrowright' || key === 'd') { e.preventDefault(); manualMove(0, 1); }
+    if (key === 'arrowup' || key === 'w') { e.preventDefault(); move(-1, 0); }
+    else if (key === 'arrowdown' || key === 's') { e.preventDefault(); move(1, 0); }
+    else if (key === 'arrowleft' || key === 'a') { e.preventDefault(); move(0, -1); }
+    else if (key === 'arrowright' || key === 'd') { e.preventDefault(); move(0, 1); }
     else if (key === 'z' || key === 'backspace') { e.preventDefault(); undo(); }
     else if (key === 'r') { e.preventDefault(); reset(); }
   });
